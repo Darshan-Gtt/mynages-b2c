@@ -113,7 +113,7 @@ export function EntityForm<V extends Record<string, unknown>>({
           const raw = v[f.key];
           const rule = ruleFor(f.key.replace(/^f__/, ''), f.label, f.type);
           const typed = (s: string) => change(rule.sanitize ? rule.sanitize(s) : s);
-          const common = { id, invalid: !!err, disabled: dis, maxLength: rule.maxLength, inputMode: rule.inputMode, autoCapitalize: rule.autoCapitalize, onBlur: () => blur(f) };
+          const common = { id, invalid: !!err, disabled: dis, maxLength: rule.sanitize ? undefined : rule.maxLength, inputMode: rule.inputMode, autoCapitalize: rule.autoCapitalize, onBlur: () => blur(f) };
           let control: ReactNode;
           switch (f.type) {
             case 'select':

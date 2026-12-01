@@ -23,6 +23,14 @@ const decimal = (places: number) => (s: string) => {
   return rest.length ? `${int}.${rest.join('').slice(0, places)}` : int;
 };
 const upper = (s: string) => s.toUpperCase();
+/** A pasted "+91 98765 43210", "0091…" or "098765 43210" becomes the local 10 digits. */
+export function localMobile(raw: string, dial: string, max: number): string {
+  let d = raw.replace(/\D/g, '');
+  if (d.startsWith('00' + dial) && d.length > max) d = d.slice(2 + dial.length);
+  else if (d.startsWith(dial) && d.length === max + dial.length) d = d.slice(dial.length);
+  else if (d.startsWith('0') && d.length === max + 1) d = d.slice(1);
+  return d.slice(0, max);
+}
 const thisYear = new Date().getFullYear();
 
 const RX = {
@@ -58,7 +66,7 @@ export function ruleFor(key: string, label: string, type: FieldType): Rule {
   if (type === 'tel' || has('mobile', 'phone', 'whatsapp')) {
     const c = countryOf(getDb().settings.country);
     if (has('mobile', 'whatsapp')) {
-      return { inputMode: 'numeric', maxLength: c.max, sanitize: digits(c.max), check: (s) => (validMobileFor(c, s) ? undefined : c.iso === 'IN' ? 'Enter a valid 10-digit mobile starting with 6–9' : `Enter a valid ${c.name} mobile number`) };
+      return { inputMode: 'numeric', maxLength: c.max, sanitize: (x) => localMobile(x, c.dial, c.max), check: (s) => (validMobileFor(c, s) ? undefined : c.iso === 'IN' ? 'Enter a valid 10-digit mobile starting with 6–9' : `Enter a valid ${c.name} mobile number`) };
     }
     return { inputMode: 'numeric', maxLength: 12, sanitize: digits(12), check: (s) => (s.length >= 8 && s.length <= 12 ? undefined : 'Enter a valid phone number (8–12 digits, with STD code for landlines)') };
   }

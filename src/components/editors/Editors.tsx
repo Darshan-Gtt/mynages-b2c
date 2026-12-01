@@ -603,7 +603,7 @@ function SnapSheet({ onClose, onSaved }: { onClose: () => void; onSaved?: (asset
                   {vehicles.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
                   <option value="__new">Add as a new vehicle</option>
                 </Select>
-              ) : <input className={cx('input', verr[k] && 'invalid')} type={typeOf(k) === 'date' ? 'date' : 'text'} inputMode={ruleFor(k, labelOf(k), typeOf(k)).inputMode} maxLength={ruleFor(k, labelOf(k), typeOf(k)).maxLength} value={v} onChange={(e) => set(k, e.target.value)} />}
+              ) : <input className={cx('input', verr[k] && 'invalid')} type={typeOf(k) === 'date' ? 'date' : 'text'} inputMode={ruleFor(k, labelOf(k), typeOf(k)).inputMode} maxLength={ruleFor(k, labelOf(k), typeOf(k)).sanitize ? undefined : ruleFor(k, labelOf(k), typeOf(k)).maxLength} value={v} onChange={(e) => set(k, e.target.value)} />}
               {verr[k] && <span className="field-error" role="alert">{verr[k]}</span>}
             </div>
           ))}
